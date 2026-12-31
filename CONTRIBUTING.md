@@ -114,7 +114,7 @@ git push origin v1.0.0
 
 如需发布至官方包管理仓库，请在仓库的 **Settings -> Secrets and variables -> Actions** 中配置对应凭证：
 
-- **npm**: 推荐配置 [npm Trusted Publishing (OIDC)](https://docs.npmjs.com/trusted-publishers)，或配置 `NPM_TOKEN`；
+- **npm**: 已切换至 [npm Trusted Publishing (OIDC)](https://docs.npmjs.com/trusted-publishers) 无密钥发布（`release.yml` 不再需要 `NPM_TOKEN` Secret，且需在 npmjs.com 为全部 5 个平台子包与主包分别绑定信任关系）；
 - **Maven Central**: 配置 `OSSRH_USERNAME`、`OSSRH_TOKEN`、`MAVEN_GPG_PRIVATE_KEY`、`MAVEN_GPG_PASSPHRASE`；
 - **PyPI**: 推荐使用官方 [PyPI Trusted Publisher (OIDC)](https://docs.pypi.org/trusted-publishers/)，免配静态密钥；
 - **Docker 镜像**:

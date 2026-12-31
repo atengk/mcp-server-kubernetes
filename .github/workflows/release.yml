@@ -137,16 +137,16 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write
 
     steps:
       - name: 检出源码
         uses: actions/checkout@v4
 
-      - name: 设置 Node.js 环境
+      - name: 设置 Node.js 24 环境
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          registry-url: 'https://registry.npmjs.org'
+          node-version: '24'
 
       - name: 下载前置编译的原生二进制产物
         uses: actions/download-artifact@v4
@@ -162,25 +162,19 @@ jobs:
             --bin-dir dist \
             --sync-main
 
-      - name: 发布平台子包与主包至 npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: 发布平台子包与主包至 npm (OIDC Trusted Publishing)
         run: |
-          if [ -z "${NODE_AUTH_TOKEN}" ]; then
-            echo "[警告] 未配置 NPM_TOKEN 密钥，跳过 npm 发布流程。"
-            exit 0
-          fi
-
+          echo "node=$(node -v) npm=$(npm -v)"
           # 1. 优先按序发布 5 个平台架构子包
           targets=("darwin-arm64" "darwin-x64" "linux-x64" "linux-arm64" "win32-x64")
           for target in "${targets[@]}"; do
             echo "==> 正在发布平台子包: @atengk/mcp-server-kubernetes-${target}"
-            (cd "npm/packages/${target}" && npm publish --access public) || echo "[警告] 发布子包 ${target} 未成功"
+            (cd "npm/packages/${target}" && npm publish --access public)
           done
 
           # 2. 最后发布主入口包，进入 npm 目录发布
           echo "==> 正在发布主包: @atengk/mcp-server-kubernetes"
-          (cd npm && npm publish --access public) || echo "[警告] 发布主包未成功"
+          (cd npm && npm publish --access public)
 
   # ============================================================================
   # Job 3: 构建多架构 Docker 镜像并推送至 GitHub Packages (GHCR)

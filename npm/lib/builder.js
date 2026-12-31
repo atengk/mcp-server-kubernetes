@@ -43,7 +43,7 @@ export function generateSubpackageJson(targetMeta, version) {
     homepage: 'https://github.com/atengk/mcp-server-kubernetes',
     repository: {
       type: 'git',
-      url: 'https://github.com/atengk/mcp-server-kubernetes.git',
+      url: 'git+https://github.com/atengk/mcp-server-kubernetes.git',
     },
     license: 'Apache-2.0',
     author: 'Ateng',
